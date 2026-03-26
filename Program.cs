@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 
 namespace LabWork4
 {
@@ -71,14 +72,21 @@ namespace LabWork4
         public static explicit operator Romb(string s)
         {
             string[] parts = s.Split(';');
-            if (parts.Length == 3 && int.TryParse(parts[0], out int side) && int.TryParse(parts[1], out int diag) && int.TryParse(parts[2], out int color))
+            if (parts.Length == 3 && int.TryParse(parts[0], out int side) &&
+                int.TryParse(parts[1], out int diag) && int.TryParse(parts[2], out int color))
             {
                 return new Romb(side, diag, color);
             }
             return new Romb(0, 0, 0);
         }
+
+        public override string ToString()
+        {
+            return $"a={a}, d1={d1}, колір={c}";
+        }
     }
 
+    // ЗАВДАННЯ 2.4 - Клас VectorUshort
     class VectorUshort
     {
         protected ushort[] ArrayUShort;
@@ -110,7 +118,10 @@ namespace LabWork4
             num_vs++;
         }
 
-        ~VectorUshort() { }
+        ~VectorUshort()
+        {
+            Console.WriteLine($"Видалено вектор розміром {num}");
+        }
 
         public void Output()
         {
@@ -358,8 +369,8 @@ namespace LabWork4
 
         public static bool operator ==(VectorUshort v1, VectorUshort v2)
         {
-            uint minSize = Math.Min(v1.num, v2.num);
-            for (uint i = 0; i < minSize; i++)
+            if (v1.num != v2.num) return false;
+            for (uint i = 0; i < v1.num; i++)
             {
                 if (v1[i] != v2[i]) return false;
             }
@@ -423,71 +434,159 @@ namespace LabWork4
         }
     }
 
+    public struct StadiumStruct
+    {
+        public string Name;
+        public string Address;
+        public int Capacity;
+        public string Sports;
+
+        public StadiumStruct(string name, string address, int capacity, string sports)
+        {
+            Name = name;
+            Address = address;
+            Capacity = capacity;
+            Sports = sports;
+        }
+
+        public override string ToString()
+        {
+            return $"{Name}, {Address}, {Capacity}, {Sports}";
+        }
+    }
+
+    public record StadiumRecord(string Name, string Address, int Capacity, string Sports);
+
     class Program
     {
         static void Main(string[] args)
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-            Console.WriteLine("================ РОМБ ================");
+            // ЗАВДАННЯ 1.4
+            Console.WriteLine("=== ЗАВДАННЯ 1.4 ===");
             Romb r = new Romb(5, 7, 1);
-            Console.WriteLine($"[Створення] Початковий ромб: {r}");
-
+            Console.WriteLine($"Створення: {r}");
             r++;
-            Console.WriteLine($"[Операція ++] Збільшення полів: {r}");
-
-            r--;
-            Console.WriteLine($"[Операція --] Зменшення полів: {r}");
-
+            Console.WriteLine($"Інкремент: {r}");
             r = r * 3;
-            Console.WriteLine($"[Операція * скаляр 3] Множення сторін: {r}");
-
-            Console.WriteLine($"[Оператор true/false] Чи є квадратом?: {(r ? "Так" : "Ні")}");
-
+            Console.WriteLine($"Множення: {r}");
+            Console.WriteLine($"Чи квадрат?: {(r ? "Так" : "Ні")}");
             Romb fromStr = (Romb)"10;14;3";
-            Console.WriteLine($"[Явне перетворення string -> Romb] З рядка '10;14;3': {fromStr}");
+            Console.WriteLine($"З рядка: {fromStr}");
 
-
-            Console.WriteLine("\n\n=============== ВЕКТОР ===============");
+            // ЗАВДАННЯ 2.4
+            Console.WriteLine("\n=== ЗАВДАННЯ 2.4 ===");
             VectorUshort v1 = new VectorUshort(3, 10);
             VectorUshort v2 = new VectorUshort(4, 5);
+            Console.Write("v1: "); v1.Output();
+            Console.Write("v2: "); v2.Output();
+            Console.Write("v1 + v2: "); (v1 + v2).Output();
+            Console.Write("v1 * 2: "); (v1 * 2).Output();
+            Console.WriteLine($"v1 == v2: {v1 == v2}");
+            Console.WriteLine($"Векторів створено: {VectorUshort.GetVectorCount()}");
 
-            Console.Write("Вектор v1 (розмір 3, значення 10): "); v1.Output();
-            Console.Write("Вектор v2 (розмір 4, значення 5):  "); v2.Output();
+            // ЗАВДАННЯ 3.14
+            Console.WriteLine("\n=== ЗАВДАННЯ 3.14 ===");
+            Task314_Struct();
+            Task314_Tuple();
+            Task314_Record();
 
-            Console.WriteLine("\n--- 1. Арифметичні операції ---");
-            Console.Write("[v1 + v2] Додавання:      "); (v1 + v2).Output();
-            Console.Write("[v1 + 2]  Дод. скаляра 2: "); (v1 + 2).Output();
-            Console.Write("[v1 - v2] Віднімання:     "); (v1 - v2).Output();
-            Console.Write("[v1 * v2] Множення:       "); (v1 * v2).Output();
-            Console.Write("[v1 / v2] Ділення:        "); (v1 / v2).Output();
-            Console.Write("[v1 % v2] Остача:         "); (v1 % v2).Output();
+            Console.WriteLine("\nНатисніть будь-яку клавішу...");
+            Console.ReadKey();
+        }
 
-            Console.WriteLine("\n--- 2. Побітові операції ---");
-            Console.Write("[v1 | v2] Або (OR):       "); (v1 | v2).Output();
-            Console.Write("[v1 ^ v2] XOR:            "); (v1 ^ v2).Output();
-            Console.Write("[v1 & v2] І (AND):        "); (v1 & v2).Output();
-            Console.Write("[v1 >> 1] Зсув вправо:    "); (v1 >> 1).Output();
-            Console.Write("[v1 << 1] Зсув вліво:     "); (v1 << 1).Output();
-            Console.Write("[~v1]     Заперечення:    "); (~v1).Output();
+        static void Task314_Struct()
+        {
+            Console.WriteLine("[Структура]");
+            List<StadiumStruct> list = new List<StadiumStruct>
+            {
+                new StadiumStruct("Олімпійський", "Київ", 70000, "Футбол"),
+                new StadiumStruct("Арена Львів", "Львів", 34000, "Футбол"),
+                new StadiumStruct("Чорноморець", "Одеса", 34000, "Футбол"),
+                new StadiumStruct("Металіст", "Харків", 40000, "Футбол")
+            };
 
-            Console.WriteLine("\n--- 3. Унарні операції ---");
-            v1++;
-            Console.Write("[v1++] Збільшення на 1:   "); v1.Output();
-            v1--;
-            Console.Write("[v1--] Зменшення на 1:    "); v1.Output();
-            Console.WriteLine($"[!v1]  Заперечення (!):   {!v1}");
-            Console.WriteLine($"[true] Чи містить не 0?:  {(v1 ? "Так" : "Ні")}");
+            Console.WriteLine("До видалення:");
+            list.ForEach(s => Console.WriteLine(s));
 
-            Console.WriteLine("\n--- 4. Операції порівняння ---");
-            Console.WriteLine($"[v1 == v2] Рівність:         {v1 == v2}");
-            Console.WriteLine($"[v1 != v2] Нерівність:       {v1 != v2}");
-            Console.WriteLine($"[v1 > v2]  Більше:           {v1 > v2}");
-            Console.WriteLine($"[v1 < v2]  Менше:            {v1 < v2}");
+            string nameToDelete = "Арена Львів";
+            list.RemoveAll(s => s.Name == nameToDelete);
+            Console.WriteLine($"Після видалення '{nameToDelete}':");
+            list.ForEach(s => Console.WriteLine(s));
 
-            Console.WriteLine($"\n[Статистика] Всього створено векторів у пам'яті: {VectorUshort.GetVectorCount()}");
+            int index = 1;
+            var new1 = new StadiumStruct("Новий 1", "Дніпро", 30000, "Регбі");
+            var new2 = new StadiumStruct("Новий 2", "Дніпро", 30000, "Легка атлетика");
+            if (index < list.Count)
+            {
+                list.Insert(index + 1, new1);
+                list.Insert(index + 2, new2);
+            }
+            Console.WriteLine($"Після додавання 2 елементів після індексу {index}:");
+            list.ForEach(s => Console.WriteLine(s));
+        }
 
-            Console.ReadLine();
+        static void Task314_Tuple()
+        {
+            Console.WriteLine("[Кортеж]");
+            List<(string Name, string Address, int Capacity, string Sports)> list = new List<(string, string, int, string)>
+            {
+                ("Олімпійський", "Київ", 70000, "Футбол"),
+                ("Арена Львів", "Львів", 34000, "Футбол"),
+                ("Чорноморець", "Одеса", 34000, "Футбол"),
+                ("Металіст", "Харків", 40000, "Футбол")
+            };
+
+            Console.WriteLine("До видалення:");
+            list.ForEach(s => Console.WriteLine($"{s.Name}, {s.Address}"));
+
+            string nameToDelete = "Арена Львів";
+            list.RemoveAll(s => s.Name == nameToDelete);
+            Console.WriteLine($"Після видалення '{nameToDelete}':");
+            list.ForEach(s => Console.WriteLine($"{s.Name}, {s.Address}"));
+
+            int index = 1;
+            var new1 = ("Новий 1", "Дніпро", 30000, "Регбі");
+            var new2 = ("Новий 2", "Дніпро", 30000, "Легка атлетика");
+            if (index < list.Count)
+            {
+                list.Insert(index + 1, new1);
+                list.Insert(index + 2, new2);
+            }
+            Console.WriteLine($"Після додавання 2 елементів після індексу {index}:");
+            list.ForEach(s => Console.WriteLine($"{s.Name}, {s.Address}"));
+        }
+
+        static void Task314_Record()
+        {
+            Console.WriteLine("[Запис]");
+            List<StadiumRecord> list = new List<StadiumRecord>
+            {
+                new StadiumRecord("Олімпійський", "Київ", 70000, "Футбол"),
+                new StadiumRecord("Арена Львів", "Львів", 34000, "Футбол"),
+                new StadiumRecord("Чорноморець", "Одеса", 34000, "Футбол"),
+                new StadiumRecord("Металіст", "Харків", 40000, "Футбол")
+            };
+
+            Console.WriteLine("До видалення:");
+            list.ForEach(s => Console.WriteLine(s));
+
+            string nameToDelete = "Арена Львів";
+            list.RemoveAll(s => s.Name == nameToDelete);
+            Console.WriteLine($"Після видалення '{nameToDelete}':");
+            list.ForEach(s => Console.WriteLine(s));
+
+            int index = 1;
+            var new1 = new StadiumRecord("Новий 1", "Дніпро", 30000, "Регбі");
+            var new2 = new StadiumRecord("Новий 2", "Дніпро", 30000, "Легка атлетика");
+            if (index < list.Count)
+            {
+                list.Insert(index + 1, new1);
+                list.Insert(index + 2, new2);
+            }
+            Console.WriteLine($"Після додавання 2 елементів після індексу {index}:");
+            list.ForEach(s => Console.WriteLine(s));
         }
     }
 }
